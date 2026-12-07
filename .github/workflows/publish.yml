@@ -1,0 +1,34 @@
+# Publishes power-flowkit to PyPI when a version tag is pushed (uv version --bump, commit, tag v<version>, push):
+# the tag must match pyproject.toml, every check runs, then the package is published with trusted publishing
+# (PyPI trusts this workflow file of this repository, so no token is stored). A version already published is
+# skipped, so a re-run is safe (Actions > Publish > Run workflow, on the tag).
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Check and publish to PyPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # the OIDC token PyPI trusts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: The tag matches pyproject.toml
+        run: test "v$(uv version --short)" = "${GITHUB_REF_NAME}"
+      - run: uv run black --check .
+      - run: uv run ruff check .
+      - run: uv run pyright
+      - run: uv run python -m unittest discover -s tests -t . -p "test_*.py"
+      - run: uv build --clear -o dist
+      - run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*

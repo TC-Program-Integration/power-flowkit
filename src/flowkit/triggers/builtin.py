@@ -1,0 +1,59 @@
+"""Built-in triggers: a schedule, a manual button and a web request."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from ..types import Action, Actions, Json
+
+
+def recurrence(
+    frequency: str = "Hour",
+    interval: int = 1,
+    time_zone: str = "Eastern Standard Time",
+    hours: list[int] | None = None,
+    minutes: list[int] | None = None,
+    week_days: list[str] | None = None,
+) -> Actions:
+    """A schedule trigger that fires every `interval` units of `frequency`.
+
+    frequency: Minute, Hour, Day, Week, Month. hours/minutes pin the time for Day or Week;
+    week_days (["Monday", ...]) picks the days for Week.
+    """
+    rec: Action = {"frequency": frequency, "interval": interval, "timeZone": time_zone}
+    schedule: Action = {}
+    for key, values in (("hours", hours), ("minutes", minutes)):
+        if values:
+            schedule[key] = values
+    if week_days:
+        schedule["weekDays"] = week_days
+    if schedule:
+        rec["schedule"] = schedule
+    return {"Recurrence": {"type": "Recurrence", "recurrence": rec}}
+
+
+def manual_trigger(inputs: Mapping[str, str] | None = None) -> Actions:
+    """Instant flow started by hand (or from a model-driven app). inputs: {"name": "string"|"number"|"boolean"}."""
+    properties: Action = {
+        name: {"title": name, "type": kind, "x-ms-content-hint": "TEXT", "x-ms-dynamically-added": True}
+        for name, kind in (inputs or {}).items()
+    }
+    return {
+        "manual": {
+            "type": "Request",
+            "kind": "Button",
+            "inputs": {"schema": {"type": "object", "properties": properties, "required": list(properties)}},
+        }
+    }
+
+
+def http_request_trigger(schema: Mapping[str, Json] | None = None, method: str = "POST") -> Actions:
+    """When an HTTP request is received: the flow gets a web address, and runs when it is called.
+
+    `schema` is a JSON schema of the request body. Premium. Answer with response() in the flow.
+    The address is created when the flow is saved: read it in the designer, and treat it as a secret.
+    """
+    inputs: Action = {"method": method}
+    if schema is not None:
+        inputs["schema"] = schema
+    return {"manual": {"type": "Request", "kind": "Http", "inputs": inputs}}

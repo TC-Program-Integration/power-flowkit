@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" OrganizationVersion="9.2.0.0" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>${unique_name}</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="${display_name}" languagecode="1033" />${display_name_fr}
+    </LocalizedNames>
+    <Descriptions />
+    <Version>${version}</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>${publisher}</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="${publisher_display_name}" languagecode="1033" />${publisher_display_name_fr}
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>${prefix}</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>${option_prefix}</CustomizationOptionValuePrefix>
+      <Addresses />
+    </Publisher>
+    <RootComponents>
+${root_components}
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

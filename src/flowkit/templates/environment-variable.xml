@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<environmentvariabledefinition schemaname="${schema_name}">
+${default_value}  <description default="${description}"><label description="${description}" languagecode="1033" />${description_fr}</description>
+  <displayname default="${display_name}"><label description="${display_name}" languagecode="1033" />${display_name_fr}</displayname>
+  <introducedversion>${introduced_version}</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>${type_code}</type>
+</environmentvariabledefinition>

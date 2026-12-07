@@ -1,0 +1,75 @@
+[project]
+name = "power-flowkit"
+version = "2.5.0"
+description = "Write Power Automate cloud flows as Python, check them, and package them as a Dataverse solution."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+# The standard library only: building a flow needs nothing else.
+dependencies = []
+keywords = ["power-automate", "power-platform", "dataverse", "flows"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://tc-program-integration.github.io/docs/guide/"
+Repository = "https://github.com/TC-Program-Integration/power-flowkit"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# Published as power-flowkit (flowkit is taken on PyPI), imported as flowkit.
+module-name = "flowkit"
+
+[dependency-groups]
+# The checks: formatting, lint, types (not part of the published package).
+dev = [
+  "black==26.5.1",
+  "pyright==1.1.414",
+  "ruff>=0.15",
+]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["**/dist", "**/.venv", "**/__pycache__"]
+executionEnvironments = [{ root = "tests", extraPaths = ["."] }]
+pythonVersion = "3.10"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["**/dist"]
+
+[tool.ruff.lint]
+select = [
+  "E",    # pycodestyle errors
+  "W",    # pycodestyle warnings
+  "F",    # pyflakes: unused imports, undefined names
+  "I",    # isort: import order
+  "B",    # bugbear: likely bugs
+  "UP",   # pyupgrade: modern syntax
+  "SIM",  # simplifications
+  "C4",   # comprehensions
+  "RUF",  # ruff's own rules
+  "D",    # docstrings: every module, class, function and method needs one
+]
+ignore = [
+  "E501",  # line length is Black's job (it leaves long strings alone on purpose)
+  "D401",  # "imperative mood" would rewrite docstrings that read well as they are
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are named after what they check; their docstrings would repeat the name.
+"tests/**" = ["D102", "D103"]

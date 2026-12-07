@@ -1,6 +1,6 @@
 [project]
 name = "power-flowkit"
-version = "2.5.0"
+version = "2.5.1"
 description = "Write Power Automate cloud flows as Python, check them, and package them as a Dataverse solution."
 readme = "README.md"
 license = "MIT"

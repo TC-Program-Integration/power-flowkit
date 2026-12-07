@@ -5,7 +5,7 @@ A change to flowkit always takes the same road, even when only one project needs
 1. **Here**: change or add the helper in `src/flowkit/`, with a test in the matching folder of `tests/`
    (`actions/`, `build/`, `check/`, `connectors/`, `triggers/`). Every check must pass (see the README). Open a pull
    request; CI runs the same checks.
-2. **Release**: once merged, `uv version --bump patch` (a fix) or `minor` (an addition), commit, tag `v<version>`,
+2. **Release**: once merged, `uv version --bump patch` (a fix) or `minor` (an addition), commit, `git tag -a v<version> -m <version>`,
    `git push --follow-tags`. GitHub publishes to PyPI.
 3. **The starter**: raise `power-flowkit==x.y.z` in its `pyproject.toml`, and add a row to the guide's flowkit
    reference.

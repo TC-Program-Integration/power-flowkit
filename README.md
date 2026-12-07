@@ -37,7 +37,7 @@ The source is `src/flowkit/` (the solution XML templates in `src/flowkit/templat
 ```powershell
 uv version --bump patch            # or minor; writes pyproject.toml and uv.lock
 git commit -am "2.5.1"             # the new version
-git tag v2.5.1
+git tag -a v2.5.1 -m 2.5.1          # annotated: --follow-tags pushes only annotated tags
 git push --follow-tags             # the Publish workflow checks, then publishes to PyPI
 ```
 

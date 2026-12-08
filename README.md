@@ -17,7 +17,7 @@ flow = Flow(name="Close stale site visits", key="StaleVisits", trigger=recurrenc
 It uses only the standard library. Install it with `uv add power-flowkit`; it is imported as `flowkit`.
 
 Projects made from the starter get it with the rest of the kit (`pnpm kit:update`), which pins the starter's
-version. Guide: https://tc-program-integration.github.io/docs/guide/5-flows/build-a-flow/
+version. Documentation: https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/ (Guide: https://tc-program-integration.github.io/docs/guide/5-flows/build-a-flow/)
 
 ## Work on it
 

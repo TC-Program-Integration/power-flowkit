@@ -12,7 +12,8 @@ keywords = ["power-automate", "power-platform", "dataverse", "flows"]
 classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
 
 [project.urls]
-Homepage = "https://tc-program-integration.github.io/docs/guide/"
+Homepage = "https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/"
+Documentation = "https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/"
 Repository = "https://github.com/TC-Program-Integration/power-flowkit"
 
 [build-system]

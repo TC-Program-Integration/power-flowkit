@@ -1,5 +1,6 @@
 .venv/
 dist/
+examples/*/out/
 __pycache__/
 .ruff_cache/
 *.log

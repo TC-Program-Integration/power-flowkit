@@ -22,7 +22,7 @@ class Solution:
     unique_name: str
     display_name: str
     publisher: str
-    """Publisher UNIQUE name (no spaces). Find it with `pnpm dv:q tools/queries/publishers.xml`."""
+    """Publisher UNIQUE name (no spaces). Find it in Power Apps > Solutions > Publishers or via the Dataverse Web API (`publishers` table)."""
     prefix: str
     option_prefix: int
     display_name_fr: str | None = None
@@ -50,7 +50,7 @@ class Solution:
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.publisher):
             raise ValueError(
                 f'Publisher "{self.publisher}" looks like a display name. Use its uniquename '
-                f"(pnpm dv:q tools/queries/publishers.xml)."
+                f"(find it in Power Apps > Solutions > Publishers or the Dataverse Web API `publishers` table)."
             )
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.unique_name):
             raise ValueError(f'Solution unique name "{self.unique_name}" may only use letters, digits and _.')

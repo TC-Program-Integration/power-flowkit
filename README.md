@@ -1,67 +1,103 @@
 # power-flowkit
 
-Write Power Automate cloud flows as Python, check them, and package them as a Dataverse solution, from the Power
-Platform starter.
+[![PyPI version](https://img.shields.io/pypi/v/power-flowkit.svg)](https://pypi.org/project/power-flowkit/)
+[![Python >=3.10](https://img.shields.io/pypi/pyversions/power-flowkit.svg)](https://pypi.org/project/power-flowkit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/TC-Program-Integration/power-flowkit/actions/workflows/ci.yml/badge.svg)](https://github.com/TC-Program-Integration/power-flowkit/actions/workflows/ci.yml)
 
-```python
-from flowkit import Flow, chain, dataverse, recurrence
+Write **Power Automate cloud flows** as Python, check them offline before touching Dataverse, and package them as importable unmanaged **Dataverse solution `.zip` files**.
 
-flow = Flow(name="Close stale site visits", key="StaleVisits", trigger=recurrence(...), actions=chain({...}))
+- **Import name**: `flowkit` (includes `py.typed` strict typing marker)
+- **Zero runtime dependencies**: Python standard library only (`>=3.10`)
+- **Offline static checking**: `check()` catches broken `@outputs(...)` / `@variables(...)` / `runAfter` references, invalid `empty()` usage on choices/integers, and malformed expressions before deployment
+- **Deterministic packaging**: `Solution.build()` writes `flow.json`, `flows.json`, and an unmanaged Dataverse solution `.zip` importable via `make.powerapps.com`, `pac solution import`, or [Flows as Code](https://github.com/TC-Program-Integration/FlowsAsCode)
+
+## Two ways to adopt
+
+- **Standalone in any Python project (PyPI)**: Run `uv add power-flowkit` (or `pip install power-flowkit`), write your flow modules, and build solution `.zip` files you can import into any Power Platform environment. See [`examples/minimal-flow/`](examples/minimal-flow/).
+- **Turnkey project template**: Use [`TC-Program-Integration/Power-Platform-Starter`](https://github.com/TC-Program-Integration/Power-Platform-Starter) if you also want TypeScript/React web resources, Schema as Code, and pre-wired `pnpm flows:build` automation.
+
+## Quick start
+
+```bash
+uv add power-flowkit
+# or
+pip install power-flowkit
 ```
 
-- A flow is a `flows/<name>/flow.py` that defines `flow = Flow(...)`; `chain()` runs its actions one after the other.
-- `check()` finds the mistakes the designer would only show at run time (unknown references, wrong `runAfter`,
-  functions that do not exist).
-- `write_project()` writes each flow's `flow.json` and one solution zip per solution, ready to import.
+```python
+from pathlib import Path
+from flowkit import Flow, Solution, chain, dataverse, recurrence
 
-It uses only the standard library. Install it with `uv add power-flowkit`; it is imported as `flowkit`.
+flow = Flow(
+    name="Close stale site visits",
+    key="StaleVisits",
+    trigger=recurrence("Day", 1, hours=[6]),
+    actions=chain(
+        {
+            "List_stale_visits": dataverse(
+                "ListRecords",
+                {"entityName": "contoso_visits", "$filter": "statecode eq 0"},
+            ),
+        }
+    ),
+)
 
-Projects made from the starter get it with the rest of the kit (`pnpm kit:update`), which pins the starter's
-version.
+Solution(
+    unique_name="ContosoFlows",
+    display_name="Contoso Flows",
+    publisher="contosopublisher",
+    prefix="contoso",
+    option_prefix=12345,
+    flows=[flow],
+).build(Path("out"))
+```
 
 ## Documentation
 
-Official documentation: **https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/**
+Official documentation (English & Français): **https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/**
 
-- [Overview](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/)
+- [Overview & comparison](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/)
 - [Install & quickstart](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/getting-started/)
+- [Cookbook & real-world patterns](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/cookbook/)
 - [Flows & triggers](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/flows-and-triggers/)
 - [Actions, control flow & options](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/actions-and-control/)
 - [Connectors & choice lookups](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/connectors-and-choices/)
 - [Environment variables](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/environment-variables/)
 - [Expressions & static checker](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/expressions-and-checks/)
 - [Building, multi-solution & links](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/building-and-packaging/)
+- [FAQ & troubleshooting](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/faq-and-troubleshooting/)
 - [Module layout & contributing](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/contributing/)
 - [En français : Documentation officielle](https://tc-program-integration.github.io/docs/fr/tools/libraries/power-flowkit/)
 
-## Work on it
+Companion TypeScript / React / Schema DSL package: [`@tc-program-integration/power-kit`](https://github.com/TC-Program-Integration/power-kit).
 
-Needs uv.
+## Developing `power-flowkit`
 
-```powershell
-uv sync                                                  # the package (editable) and the dev tools
-uv run black --check . ; uv run ruff check . ; uv run pyright
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+:
+
+```bash
+uv sync
+uv run black --check .
+uv run ruff check .
+uv run pyright
 uv run python -m unittest discover -s tests -t . -p "test_*.py"
 ```
 
-The source is `src/flowkit/` (the solution XML templates in `src/flowkit/templates/`), the tests are in `tests/`
-(two example flows in `tests/fixtures/`). See [CONTRIBUTING.md](CONTRIBUTING.md).
+The library source lives in `src/flowkit/` (solution XML templates in `src/flowkit/templates/`), tests live in `tests/`, and example workflows live in `tests/fixtures/` and `examples/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Release
+## Maintainer release checklist
 
-```powershell
-uv version --bump patch            # or minor; writes pyproject.toml and uv.lock
-git commit -am "2.5.1"             # the new version
-git tag -a v2.5.1 -m 2.5.1          # annotated: --follow-tags pushes only annotated tags
-git push --follow-tags             # the Publish workflow checks, then publishes to PyPI
+```bash
+uv version --bump patch            # or minor: updates pyproject.toml and uv.lock
+git commit -am "2.5.2"
+git tag -a v2.5.2 -m 2.5.2
+git push --follow-tags             # CI checks, then publishes to PyPI via OIDC trusted publishing
 ```
-
-Publishing uses trusted publishing (no stored token). A published version cannot be changed: a fix is a new version.
 
 ## History
 
-This repository starts at version 2.5.0. Earlier history is in the starter's private repository, then in
-[power-kit](https://github.com/TC-Program-Integration/power-kit) (2.4.0 to 2.5.0).
+This package was extracted from [`TC-Program-Integration/Power-Platform-Starter`](https://github.com/TC-Program-Integration/Power-Platform-Starter) via [`TC-Program-Integration/power-kit`](https://github.com/TC-Program-Integration/power-kit) (`v2.4.0`–`v2.5.0`) and became standalone at `v2.5.0`.
 
 ## License
 

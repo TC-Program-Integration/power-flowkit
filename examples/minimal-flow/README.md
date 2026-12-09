@@ -1,0 +1,16 @@
+# Minimal Standalone Flow Example
+
+Build a checked Power Automate flow and unmanaged Dataverse solution `.zip` without cloning any starter repository.
+
+## Run
+
+```bash
+uv pip install power-flowkit   # or from repo root: uv run python examples/minimal-flow/build.py
+uv run python examples/minimal-flow/build.py
+```
+
+Outputs are written to `examples/minimal-flow/out/`:
+
+- `out/OverdueTasks/flow.json` — Power Automate workflow JSON
+- `out/flows.json` — machine-readable index with deterministic `workflowId`
+- `out/ContosoTasks_1_0_0_0.zip` — unmanaged Dataverse solution ready for `make.powerapps.com` or `pac solution import`

@@ -8,7 +8,8 @@ reads them from the stringmap table by the English label instead of writing them
     require_choice_values(...)  End the run as Failed when one of the keys the flow uses was not found
     choice_value_expr(...)      The number of one key, for a whole input (or choice_value_text(...) in a text)
 
-See https://tc-program-integration.github.io/docs/guide/5-flows/choice-values/.
+Docs:
+https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/connectors-and-choices/#dynamic-choice-lookups
 """
 
 from __future__ import annotations

@@ -21,4 +21,5 @@ Never copy flowkit into a project (`flows/lib/flowkit`) or point a project at a 
 - Only the standard library.
 - Nothing environment-specific: this repository is public. No environment addresses, ids, names, emails or keys.
 
-The full rules: https://tc-program-integration.github.io/docs/guide/8-reference/project/conventions/
+- Module layout & contributing guide: https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/contributing/
+- Shared coding rules: https://tc-program-integration.github.io/docs/guide/8-reference/project/conventions/

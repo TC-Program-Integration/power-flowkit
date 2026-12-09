@@ -6,7 +6,7 @@ Why code instead of the designer: the definition is reviewed in git, rebuilt ide
 before import (see check()). The designer stays useful for reading runs; port a change made there back here.
 
 Write a flow in flows/<name>/flow.py as `flow = Flow(...)`; chain() runs its actions one after the other.
-Guide: https://tc-program-integration.github.io/docs/guide/5-flows/build-a-flow/ (reference: 8-reference/flows/).
+Docs: https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/
 """
 
 from .actions import (

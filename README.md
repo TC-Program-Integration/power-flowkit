@@ -17,7 +17,22 @@ flow = Flow(name="Close stale site visits", key="StaleVisits", trigger=recurrenc
 It uses only the standard library. Install it with `uv add power-flowkit`; it is imported as `flowkit`.
 
 Projects made from the starter get it with the rest of the kit (`pnpm kit:update`), which pins the starter's
-version. Documentation: https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/ (Guide: https://tc-program-integration.github.io/docs/guide/5-flows/build-a-flow/)
+version.
+
+## Documentation
+
+Official documentation: **https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/**
+
+- [Overview](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/)
+- [Install & quickstart](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/getting-started/)
+- [Flows & triggers](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/flows-and-triggers/)
+- [Actions, control flow & options](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/actions-and-control/)
+- [Connectors & choice lookups](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/connectors-and-choices/)
+- [Environment variables](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/environment-variables/)
+- [Expressions & static checker](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/expressions-and-checks/)
+- [Building, multi-solution & links](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/building-and-packaging/)
+- [Module layout & contributing](https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/contributing/)
+- [En français : Documentation officielle](https://tc-program-integration.github.io/docs/fr/tools/libraries/power-flowkit/)
 
 ## Work on it
 

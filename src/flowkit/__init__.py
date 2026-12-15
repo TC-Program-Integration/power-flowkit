@@ -91,6 +91,7 @@ __all__ = [
     "connector",
     "contains",
     "create_approval",
+    "create_planner_task",
     "dataverse",
     "dataverse_trigger",
     "decrement_variable",

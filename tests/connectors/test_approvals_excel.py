@@ -1,4 +1,4 @@
-"""Approvals and Excel: operation ids and parameters as seen in real flow exports, and the importer's use of them."""
+"""Approvals, Excel and Planner: operation ids and parameters as seen in real flow exports, and the importer's use of them."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from flowkit import (
     chain,
     check,
     create_approval,
+    create_planner_task,
     excel_add_row,
     excel_rows,
     manual_trigger,
@@ -75,6 +76,20 @@ class ExcelTest(unittest.TestCase):
         self.assertTrue(flow.connection_reference("contoso", "shared_excelonlinebusiness").endswith("Excel"))
 
 
+class PlannerTest(unittest.TestCase):
+    """The Planner action."""
+
+    def test_create_task(self) -> None:
+        action = create_planner_task("g", "p", "Do it")
+        self.assertEqual(get(action, "inputs", "host", "operationId"), "CreateTask_V3")
+        self.assertEqual(
+            get(action, "inputs", "parameters"), {"body/groupId": "g", "body/planId": "p", "body/title": "Do it"}
+        )
+        flow = Flow(name="T", key="T", trigger=manual_trigger(), actions=chain({"Task": action}))
+        self.assertEqual(check(flow.definition()), [])
+        self.assertTrue(flow.connection_reference("contoso", "shared_planner").endswith("Planner"))
+
+
 class ImporterTest(unittest.TestCase):
     """Designer-shaped actions import into these helpers, not into raw dicts."""
 
@@ -90,6 +105,7 @@ class ImporterTest(unittest.TestCase):
                     "C": wait_for_approval("B"),
                     "D": excel_rows("me", "d", "f", "T1", top=5),
                     "E": excel_add_row("me", "d", "f", "T1", {"k": "v"}),
+                    "F": create_planner_task("g", "p", "t"),
                 }
             ),
         )

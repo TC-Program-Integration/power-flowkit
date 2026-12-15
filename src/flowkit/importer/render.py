@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, cast
 
+from ..build.diff import normalize
 from ..types import Json
 from .literal import Call, Entries, fmt
 from .rules import ACTION_RULES, Rule, Scope
@@ -43,7 +44,7 @@ def render_flow(
     Actions run after each other when the whole scope is linear (rendered with chain()); any other scope gets an
     explicit runAfter on every action and no chain(), because chain() would attach later actions to the wrong one.
     """
-    data: dict[str, Any] = dict(definition)
+    data: dict[str, Any] = dict(normalize(definition))
     ctx = _Context()
     lost = _lost_keys(data)
     triggers: dict[str, Any] = data.get("triggers", {})

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from ..types import Action, Actions, Json
 
@@ -45,6 +45,27 @@ def manual_trigger(inputs: Mapping[str, str] | None = None) -> Actions:
             "inputs": {"schema": {"type": "object", "properties": properties, "required": list(properties)}},
         }
     }
+
+
+def power_apps_trigger(inputs: Sequence[str] = ()) -> Actions:
+    """When Power Apps calls a flow (V2): the flow is started from a Power Apps button or formula.
+
+    `inputs` names the text inputs the app passes in. The designer stores them under the keys text, text_1, text_2...
+    with the name as title; every input is required. Answer the app with respond_to_powerapp().
+    """
+    keys = ["text" if n == 0 else f"text_{n}" for n in range(len(inputs))]
+    properties: Action = {
+        key: {
+            "title": name,
+            "type": "string",
+            "x-ms-dynamically-added": True,
+            "description": "Please enter your input",
+            "x-ms-content-hint": "TEXT",
+        }
+        for key, name in zip(keys, inputs, strict=True)
+    }
+    schema: Action = {"type": "object", "properties": properties, "required": keys}
+    return {"manual": {"type": "Request", "kind": "PowerAppV2", "inputs": {"schema": schema}}}
 
 
 def http_request_trigger(schema: Mapping[str, Json] | None = None, method: str = "POST") -> Actions:

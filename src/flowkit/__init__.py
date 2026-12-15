@@ -60,7 +60,7 @@ from .actions import (
 from .build import EnvironmentVariable, Flow, Solution, load_flow, load_settings, solutions_for, write_project
 from .check import FlowCheckError, check
 from .connectors import *  # noqa: F403
-from .triggers import http_request_trigger, manual_trigger, recurrence, trigger_options
+from .triggers import http_request_trigger, manual_trigger, power_apps_trigger, recurrence, trigger_options
 from .types import Action, Actions, Json, RunAfter
 
 __all__ = [
@@ -128,6 +128,7 @@ __all__ = [
     "parse_json",
     "perform_action",
     "post_teams_message",
+    "power_apps_trigger",
     "query",
     "recurrence",
     "require_choice_values",

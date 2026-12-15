@@ -1,0 +1,96 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {"connectionReferenceLogicalName": "contoso_MixedOutlook"},
+        "api": {"name": "shared_office365"}
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {"defaultValue": {}, "type": "Object"},
+        "$authentication": {"defaultValue": {}, "type": "SecureObject"}
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {"method": "POST", "schema": {"type": "object", "properties": {"orders": {"type": "array"}}}}
+        }
+      },
+      "actions": {
+        "Parse_request": {
+          "type": "ParseJson",
+          "inputs": {"content": "@triggerBody()", "schema": {"type": "object", "properties": {"orders": {"type": "array"}}}},
+          "runAfter": {}
+        },
+        "Initialize_total": {
+          "type": "InitializeVariable",
+          "inputs": {"variables": [{"name": "Total", "type": "integer", "value": 0}]},
+          "runAfter": {"Parse_request": ["Succeeded"]}
+        },
+        "Each_order": {
+          "type": "Foreach",
+          "foreach": "@body('Parse_request')?['orders']",
+          "actions": {
+            "Route": {
+              "type": "Switch",
+              "expression": "@items('Each_order')?['kind']",
+              "cases": {
+                "Case_1": {"case": 1, "actions": {"Add": {"type": "IncrementVariable", "inputs": {"name": "Total", "value": 1}, "runAfter": {}}}},
+                "Case_2": {"case": "rush", "actions": {"Add_rush": {"type": "IncrementVariable", "inputs": {"name": "Total", "value": 5}, "runAfter": {}}}}
+              },
+              "default": {"actions": {}},
+              "runAfter": {}
+            }
+          },
+          "runAfter": {"Initialize_total": ["Succeeded"]},
+          "runtimeConfiguration": {"concurrency": {"repetitions": 1}}
+        },
+        "Wait_for_ready": {
+          "type": "Until",
+          "expression": "@equals(variables('Total'), 0)",
+          "limit": {"count": 5, "timeout": "PT10M"},
+          "actions": {"Pause": {"type": "Wait", "inputs": {"interval": {"count": 30, "unit": "Second"}}, "runAfter": {}}},
+          "runAfter": {"Each_order": ["Succeeded"]}
+        },
+        "Call_api": {
+          "type": "Http",
+          "inputs": {"method": "GET", "uri": "https://api.example.com/items", "authentication": {"type": "ManagedServiceIdentity"}},
+          "runAfter": {"Wait_for_ready": ["Succeeded"]},
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}}
+        },
+        "Notify": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {"connectionName": "shared_office365", "operationId": "SendEmailV2", "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"},
+            "parameters": {
+              "emailMessage/To": "someone@example.com",
+              "emailMessage/Subject": "Done",
+              "emailMessage/Body": "<p>Total @{variables('Total')}</p>",
+              "emailMessage/Importance": "Normal"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {"Call_api": ["Succeeded"]}
+        },
+        "Notify_failure": {
+          "type": "Terminate",
+          "inputs": {"runStatus": "Failed", "runError": {"code": "ApiFailed", "message": "The API call failed."}},
+          "runAfter": {"Call_api": ["Failed"]}
+        },
+        "Answer": {
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {"statusCode": 200, "body": {"total": "@variables('Total')"}},
+          "runAfter": {"Notify": ["Succeeded"]}
+        },
+        "Sketchy": {"type": "ApiConnectionNotification", "inputs": {"x": 1}, "runAfter": {"Answer": ["Succeeded"]}}
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

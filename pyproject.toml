@@ -16,6 +16,9 @@ Homepage = "https://tc-program-integration.github.io/docs/tools/libraries/power-
 Documentation = "https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/"
 Repository = "https://github.com/TC-Program-Integration/power-flowkit"
 
+[project.scripts]
+flowkit = "flowkit.cli:main"
+
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
 build-backend = "uv_build"

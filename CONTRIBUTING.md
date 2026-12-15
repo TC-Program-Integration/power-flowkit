@@ -16,13 +16,14 @@ Contributions from external developers and teams are welcome.
    uv run ruff check .
    uv run pyright
    uv run python -m unittest discover -s tests -t . -p "test_*.py"
+   uv run python scripts/check_file_size.py
    ```
 5. Open a pull request into `main`. CI runs Black, Ruff, Pyright, unit tests, and `uv build`.
 
 ## Code & module conventions
 
 - **Zero runtime dependencies**: `src/flowkit/` must use only the Python 3.10+ standard library (`dependencies = []`).
-- **Acyclic module structure**: Keep dependencies flowing cleanly (`types.py` → `expressions.py` → `connectors/` & `triggers/` → `actions/` → `check/` → `build/`).
+- **Acyclic module structure**: Keep dependencies flowing cleanly (`types.py` → `connectors/` & `triggers/` → `actions/` → `check/` (`functions.py`, `rules.py`) → `build/` → `cli/`).
 - **Docstrings**: Every module, class, function, and method must have a PEP 257 docstring (`ruff` enforces `D` rules).
 - **File size**: Keep source files compact (**175 lines or fewer**) by splitting focused helpers into separate modules.
 - **No tenant-specific data**: Never commit tenant URLs, publisher names, GUIDs, tokens, or emails.

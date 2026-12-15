@@ -86,6 +86,8 @@ uv run python -m unittest discover -s tests -t . -p "test_*.py"
 
 The library source lives in `src/flowkit/` (solution XML templates in `src/flowkit/templates/`), tests live in `tests/`, and example workflows live in `tests/fixtures/` and `examples/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+
 ## Maintainer release checklist
 
 ```bash

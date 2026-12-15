@@ -24,4 +24,5 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pyright
       - run: uv run python -m unittest discover -s tests -t . -p "test_*.py"
+      - run: uv run python scripts/check_file_size.py
       - run: uv build --clear -o dist

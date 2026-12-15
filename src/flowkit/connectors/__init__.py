@@ -1,4 +1,4 @@
-"""Connectors: the generic action, and one module each for Dataverse, SharePoint, Outlook, Teams, Users, Approvals and Excel.
+"""Connectors: the generic action, and one module each for Dataverse, SharePoint, Outlook, Teams, Users, Approvals, Excel and Planner.
 
 Choice values (the numbers behind choice labels, looked up at run time) live here too: they read the stringmap table.
 """
@@ -16,6 +16,7 @@ from .choices import (
 from .dataverse import add_row, dataverse, dataverse_trigger, delete_row, list_rows, perform_action, update_row
 from .excel import excel_add_row, excel_rows
 from .outlook import outlook_trigger, send_email
+from .planner import create_planner_task
 from .sharepoint import sharepoint_items, sharepoint_trigger
 from .teams import post_teams_message
 from .users import get_manager, get_user
@@ -30,6 +31,7 @@ __all__ = [
     "choice_value_text",
     "connector",
     "create_approval",
+    "create_planner_task",
     "dataverse",
     "dataverse_trigger",
     "delete_row",

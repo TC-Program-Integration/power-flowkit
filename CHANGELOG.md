@@ -9,6 +9,7 @@ All notable changes to `power-flowkit` are listed here. The format follows
 - Approvals helpers `start_and_wait_for_approval`, `create_approval` and `wait_for_approval`, and Excel Online (Business) helpers `excel_rows` and `excel_add_row`. Their operation ids and parameters were checked against several independent public flow exports.
 - `connector()` takes `api_id` and `authentication` (`None` leaves the key out), so actions of a second connection or without authentication can be rebuilt.
 
+- `create_planner_task()` (Planner, CreateTask_V3), checked in the designer's code view and against a public export.
 - `power_apps_trigger()` for "When Power Apps calls a flow (V2)" (text inputs). Its shape was read from the designer's code view and matches public exports; `flowkit import` maps it.
 
 ### Changed

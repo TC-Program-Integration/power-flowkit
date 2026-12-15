@@ -86,6 +86,9 @@ def _verified_connectors(operation: str, params: dict[str, Any]) -> list[Call]:
         call = Call("excel_rows", [params["source"], params["drive"], params["file"], params["table"]])
         call.kwargs.update({k: params[s] for k, s in (("filter_", "$filter"), ("top", "$top")) if s in params})
         return [call]
+    if operation == "CreateTask_V3":
+        keys = ("body/groupId", "body/planId", "body/title")
+        return [Call("create_planner_task", [params[k] for k in keys])]
     if operation == "AddRowV2":
         keys = ("source", "drive", "file", "table", "item")
         return [Call("excel_add_row", [params[k] for k in keys])]

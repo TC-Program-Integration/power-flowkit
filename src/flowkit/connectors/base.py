@@ -18,6 +18,7 @@ CONNECTORS = {
     "shared_office365users": "Office365Users",
     "shared_approvals": "Approvals",
     "shared_excelonlinebusiness": "Excel",
+    "shared_planner": "Planner",
 }
 
 

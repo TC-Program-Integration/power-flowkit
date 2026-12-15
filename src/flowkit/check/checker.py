@@ -9,6 +9,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from ..types import Json
 from .references import reference_problems
 from .rules import duplicate_variables, expression_problems, expressions, scope_rules, undeclared_parameters
+from .schemas import schema_problems
+from .secrets import secret_problems
 
 
 class FlowCheckError(Exception):
@@ -44,7 +46,7 @@ def _scopes(actions: Mapping[str, Json], path: str = "") -> Iterator[tuple[str, 
             yield from _scopes(_map(_map(case).get("actions")), f"{path}{name}/{case_name}/")
 
 
-def check(definition: Mapping[str, Json]) -> list[str]:
+def check(definition: Mapping[str, Json], schema: Mapping[str, Json] | None = None) -> list[str]:
     """List the problems the designer would only show at save or run time.
 
     They are: runAfter naming an action outside its scope, outputs()/body()/items() naming an action
@@ -52,7 +54,11 @@ def check(definition: Mapping[str, Json]) -> list[str]:
     Terminate (which cannot evaluate it), null() (write null), a scope where no action starts (a runAfter loop),
     plus the rules in rules.py: unknown functions, unbalanced expressions, Initialize variable inside a scope,
     items() outside its loop, a variable initialized twice, a parameters('X') that is not declared, and an
-    action that reads (outputs(), body(), actions(), result()) an action that does not run before it (references.py).
+    action that reads (outputs(), body(), actions(), result()) an action that does not run before it (references.py),
+    and a literal secret in an Http action (secrets.py).
+
+    `schema` is an optional snapshot of your Dataverse tables: with it, tables, columns and choice values used by
+    Dataverse actions are checked too (schemas.py). Without it, those checks do not run.
     """
     problems: list[str] = []
     top = _map(definition.get("actions"))
@@ -90,6 +96,9 @@ def check(definition: Mapping[str, Json]) -> list[str]:
     }
     for path, actions in _scopes(top):
         problems.extend(scope_rules(path, actions, loops))
+        problems.extend(secret_problems(path, actions))
+        if schema is not None:
+            problems.extend(schema_problems(path, actions, schema))
     problems.extend(duplicate_variables(top))
     problems.extend(undeclared_parameters(definition))
     problems.extend(reference_problems(definition))

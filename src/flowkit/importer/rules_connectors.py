@@ -104,8 +104,10 @@ def _recurrence(trigger: dict[str, Any]) -> list[Call]:
 
 
 def _request(trigger: dict[str, Any]) -> list[Call]:
-    """manual_trigger(inputs) for a button, http_request_trigger(schema, method) for a web request."""
+    """manual_trigger for a button, power_apps_trigger for Power Apps, http_request_trigger for a web request."""
     inputs = trigger["inputs"]
+    if trigger.get("kind") == "PowerAppV2":
+        return [Call("power_apps_trigger", [[p["title"] for p in inputs["schema"]["properties"].values()]])]
     if trigger.get("kind") == "Button":
         properties = inputs["schema"]["properties"]
         return [Call("manual_trigger", [{name: p["type"] for name, p in properties.items()}] if properties else [])]

@@ -1,0 +1,169 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "test_StaleVisitsDataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Eastern Standard Time",
+            "schedule": {
+              "hours": [
+                6
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_Problems": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Problems",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "List_stale_visits": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "pidev_sitevisits",
+              "$select": "pidev_sitevisitid,pidev_name",
+              "$filter": "pidev_status eq 1 and pidev_visitdate lt @{formatDateTime(addDays(utcNow(), -30), 'yyyy-MM-dd')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Initialize_Problems": [
+              "Succeeded"
+            ]
+          }
+        },
+        "For_each_stale_visit": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_stale_visits')?['body/value']",
+          "actions": {
+            "Close_visit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "pidev_sitevisits",
+                  "recordId": "@items('For_each_stale_visit')?['pidev_sitevisitid']",
+                  "item/pidev_status": 3
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Record_error_Close_visit": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "Problems",
+                "value": "Visit @{items('For_each_stale_visit')?['pidev_name']}: Close visit failed: @{coalesce(outputs('Close_visit')?['body']?['error']?['message'], string(outputs('Close_visit')?['body']))}"
+              },
+              "runAfter": {
+                "Close_visit": [
+                  "Failed"
+                ]
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "runAfter": {
+            "List_stale_visits": [
+              "Succeeded"
+            ]
+          }
+        },
+        "If_any_problems": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Problems'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Report_problems_message": {
+              "type": "Compose",
+              "inputs": "@{join(variables('Problems'), ' | ')}",
+              "runAfter": {}
+            },
+            "Report_problems": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "StaleVisitsFailed",
+                  "message": "@{outputs('Report_problems_message')}"
+                }
+              },
+              "runAfter": {
+                "Report_problems_message": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "For_each_stale_visit": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

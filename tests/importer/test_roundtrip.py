@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from flowkit import load_flow
+from flowkit import check, load_flow
 from flowkit.build.diff import diff_definitions
 from flowkit.importer import read_flow, render_flow
 from tests.helpers import load_example
@@ -65,6 +65,7 @@ class HandWrittenExportTest(unittest.TestCase):
         differences, unmapped, text = roundtrip(dict(imported.definition), imported.connection_references)
         self.assertEqual(differences, [], text)
         self.assertEqual(unmapped, ["Call_api (Http)", "Sketchy (ApiConnectionNotification)"], text)
+        self.assertEqual(check(dict(imported.definition)), [])
         self.assertIn("send_email(", text)
         self.assertIn("contoso_MixedOutlook", text)
 

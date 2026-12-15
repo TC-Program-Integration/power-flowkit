@@ -1,0 +1,190 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "test_OverdueTasksDataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "test_OverdueTasksOutlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Week",
+            "interval": 1,
+            "timeZone": "Eastern Standard Time",
+            "schedule": {
+              "hours": [
+                7
+              ],
+              "minutes": [
+                0
+              ],
+              "weekDays": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_Problems": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Problems",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "List_overdue_tasks": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "tasks",
+              "$select": "activityid,subject,scheduledend",
+              "$filter": "statecode eq 0 and scheduledend lt @{utcNow()}",
+              "$expand": "owninguser($select=internalemailaddress,fullname)"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Initialize_Problems": [
+              "Succeeded"
+            ]
+          }
+        },
+        "For_each_overdue_task": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_overdue_tasks')?['body/value']",
+          "actions": {
+            "Send_reminder": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@items('For_each_overdue_task')?['owninguser']?['internalemailaddress']",
+                  "emailMessage/Subject": "Overdue: @{items('For_each_overdue_task')?['subject']}",
+                  "emailMessage/Body": "<p>Hello @{items('For_each_overdue_task')?['owninguser']?['fullname']},</p><p>The task <b>@{items('For_each_overdue_task')?['subject']}</b> was due on @{formatDateTime(items('For_each_overdue_task')?['scheduledend'], 'yyyy-MM-dd')}.</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Record_error_Send_reminder": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "Problems",
+                "value": "Task @{items('For_each_overdue_task')?['activityid']}: Send reminder failed: @{coalesce(outputs('Send_reminder')?['body']?['error']?['message'], string(outputs('Send_reminder')?['body']))}"
+              },
+              "runAfter": {
+                "Send_reminder": [
+                  "Failed"
+                ]
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "runAfter": {
+            "List_overdue_tasks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "If_any_problems": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Problems'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Report_problems_message": {
+              "type": "Compose",
+              "inputs": "@{join(variables('Problems'), ' | ')}",
+              "runAfter": {}
+            },
+            "Report_problems": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "RemindersFailed",
+                  "message": "@{outputs('Report_problems_message')}"
+                }
+              },
+              "runAfter": {
+                "Report_problems_message": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "For_each_overdue_task": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

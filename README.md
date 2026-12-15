@@ -53,6 +53,22 @@ Solution(
 ).build(Path("out"))
 ```
 
+## Command line
+
+```bash
+flowkit new overdue-tasks            # scaffold flows/overdue-tasks/flow.py and flows/solution.json
+flowkit check [--schema schema.json] # offline checks, including literal secrets in Http actions
+flowkit build [--only SOLUTION]      # flow.json files and one solution zip per solution in flows/out/
+flowkit diff deployed.json --flow overdue-tasks   # drift between the code and an exported flow or zip
+flowkit import export.zip --workflow Overdue      # designer export -> flows/<name>/flow.py
+```
+
+`flowkit import` is a best-effort starting point: it uses the library's helpers wherever they rebuild the action
+exactly and keeps everything else as a raw dict marked `# unmapped: <type>`. Use `--strict` in CI to fail when
+anything is unmapped. `--schema` takes an optional JSON snapshot of your Dataverse tables, for example
+`{"entities": {"contoso_tasks": {"columns": ["contoso_name"], "choices": {"contoso_status": [1, 2]}}}}`.
+
+Examples: `examples/minimal-flow`, `error-handling`, `parallel-branches` and `secure-http`.
 ## Documentation
 
 Official documentation (English & Français): **https://tc-program-integration.github.io/docs/tools/libraries/power-flowkit/**

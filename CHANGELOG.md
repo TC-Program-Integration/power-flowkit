@@ -5,6 +5,8 @@ All notable changes to `power-flowkit` are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.7.0]
+
 ### Added
 - Approvals helpers `start_and_wait_for_approval`, `create_approval` and `wait_for_approval`, and Excel Online (Business) helpers `excel_rows` and `excel_add_row`. Their operation ids and parameters were checked against several independent public flow exports.
 - `connector()` takes `api_id` and `authentication` (`None` leaves the key out), so actions of a second connection or without authentication can be rebuilt.

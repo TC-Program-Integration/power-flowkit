@@ -107,9 +107,9 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 ## Maintainer release checklist
 
 ```bash
-uv version --bump patch            # or minor: updates pyproject.toml and uv.lock
-git commit -am "2.5.2"
-git tag -a v2.5.2 -m 2.5.2
+uv version --bump patch            # or minor: updates pyproject.toml and uv.lock; move the CHANGELOG entries under the new version
+git commit -am "X.Y.Z"             # X.Y.Z is the new version
+git tag -a vX.Y.Z -m X.Y.Z
 git push --follow-tags             # CI checks, then publishes to PyPI via OIDC trusted publishing
 ```
 

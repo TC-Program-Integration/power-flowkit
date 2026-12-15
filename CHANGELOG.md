@@ -5,12 +5,18 @@ All notable changes to `power-flowkit` are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.6.0]
+
 ### Added
 - `flowkit` command line: `check`, `build`, `new` and `diff`; `python -m flowkit` works too.
 - `flowkit diff`: compares a built flow with an exported flow.json or solution zip to detect drift.
 - `flowkit import`: turns an exported flow.json or solution zip into a `flows/<name>/flow.py` using flowkit's helpers where they rebuild the action exactly, and raw dicts with an `# unmapped:` comment elsewhere; `--strict` fails if anything is unmapped.
 - `response()` takes `after`.
 - `scripts/check_file_size.py` (run in CI) and a test that every name in `flowkit.__all__` resolves.
+
+- `check()`: literal secrets in Http headers, queries and URIs are reported; `check(definition, schema=...)` and `flowkit check --schema` validate Dataverse tables, columns and choice values against a snapshot you supply (opt-in).
+- Examples: `error-handling`, `parallel-branches`, `secure-http`; a test builds every example.
+- Snapshot tests of the zip entries and flow.json of both fixtures (`UPDATE_SNAPSHOTS=1` rewrites them).
 
 ### Fixed
 - CONTRIBUTING.md no longer mentions the non-existent `expressions.py`.

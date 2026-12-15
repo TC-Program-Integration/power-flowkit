@@ -1,0 +1,4 @@
+Workflows/Closestalesitevisits-<WORKFLOW-ID>.json
+[Content_Types].xml
+customizations.xml
+solution.xml

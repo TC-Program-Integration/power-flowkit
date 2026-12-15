@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .literal import Call
@@ -14,6 +15,18 @@ def connector_rule(action: dict[str, Any]) -> list[Call]:
     """Proposals for an OpenApiConnection: a specific helper when one fits, then the generic connector()."""
     host, params = action["inputs"]["host"], action["inputs"]["parameters"]
     connection, operation = host["connectionName"], host["operationId"]
+    try:
+        found = _specific(connection, operation, params, action)
+    except (KeyError, TypeError, AttributeError):
+        found = []  # a helper whose parameters are not all there: the generic connector() below still applies
+    generic = Call("connector", [connection, operation, params])
+    generic.kwargs.update(_host_kwargs(action))
+    generic.kwargs.update(extras(action))
+    return [*found, generic]
+
+
+def _specific(connection: str, operation: str, params: dict[str, Any], action: dict[str, Any]) -> list[Call]:
+    """Proposals of the helpers made for one operation (Dataverse, Outlook, Teams, Users, SharePoint, Approvals, Excel)."""
     found: list[Call] = []
     if connection == "shared_commondataserviceforapps":
         found.append(Call("dataverse", [operation, params]))
@@ -34,9 +47,49 @@ def connector_rule(action: dict[str, Any]) -> list[Call]:
         call = Call("sharepoint_items", [params["dataset"], params["table"]])
         call.kwargs["minimum_items"] = action["runtimeConfiguration"]["paginationPolicy"]["minimumItemCount"]
         found.append(call)
-    generic = Call("connector", [connection, operation, params])
-    generic.kwargs.update(extras(action))
-    return [*found, generic]
+    found.extend(_verified_connectors(operation, params))
+    return found
+
+
+def _host_kwargs(action: dict[str, Any]) -> dict[str, object]:
+    """The api_id and authentication keywords of connector() when the export differs from its defaults."""
+    inputs: dict[str, Any] = action["inputs"]
+    found: dict[str, object] = {}
+    if inputs["host"].get("apiId") != f"/providers/Microsoft.PowerApps/apis/{inputs['host']['connectionName']}":
+        found["api_id"] = inputs["host"]["apiId"]
+    if inputs.get("authentication") != "@parameters('$authentication')":
+        found["authentication"] = inputs.get("authentication")
+    return found
+
+
+def _verified_connectors(operation: str, params: dict[str, Any]) -> list[Call]:
+    """Proposals for the Approvals and Excel operations that have a helper."""
+    if operation == "StartAndWaitForAnApproval":
+        call = Call("start_and_wait_for_approval", [params["title"], params["assignedTo"]])
+        call.kwargs.update(
+            {k: params[s] for k, s in (("details", "details"), ("item_link", "itemLink")) if s in params}
+        )
+        return [call.__class__(call.func, call.args, {"approval_type": params["approvalType"], **call.kwargs})]
+    if operation == "CreateAnApproval":
+        pre = "ApprovalCreationInput/"
+        call = Call("create_approval", [params[pre + "title"], params[pre + "assignedTo"]])
+        call.kwargs["approval_type"] = params["approvalType"]
+        names = (("details", "details"), ("item_link", "itemLink"), ("item_link_description", "itemLinkDescription"))
+        call.kwargs.update({k: params[pre + s] for k, s in names if pre + s in params})
+        if pre + "responseOptions" in params:
+            call.kwargs["response_options"] = params[pre + "responseOptions"]
+        return [call]
+    if operation == "WaitForAnApproval":
+        name = re.fullmatch(r"@body\(.(.+).\)\?\[.name.\]", params["approvalName"])
+        return [Call("wait_for_approval", [name.group(1)])] if name else []
+    if operation == "GetItems" and "drive" in params:
+        call = Call("excel_rows", [params["source"], params["drive"], params["file"], params["table"]])
+        call.kwargs.update({k: params[s] for k, s in (("filter_", "$filter"), ("top", "$top")) if s in params})
+        return [call]
+    if operation == "AddRowV2":
+        keys = ("source", "drive", "file", "table", "item")
+        return [Call("excel_add_row", [params[k] for k in keys])]
+    return []
 
 
 def _recurrence(trigger: dict[str, Any]) -> list[Call]:
@@ -68,6 +121,7 @@ def _connector_trigger(trigger: dict[str, Any]) -> list[Call]:
     """connector(...) for a connector trigger; its type (OpenApiConnectionWebhook) is carried as an extra key."""
     host = trigger["inputs"]["host"]
     call = Call("connector", [host["connectionName"], host["operationId"], trigger["inputs"]["parameters"]])
+    call.kwargs.update(_host_kwargs(trigger))
     call.kwargs.update(extras(trigger, ("inputs", "runAfter")))
     if call.kwargs.get("type") == "OpenApiConnection":
         del call.kwargs["type"]

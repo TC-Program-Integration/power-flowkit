@@ -59,30 +59,7 @@ from .actions import (
 )
 from .build import EnvironmentVariable, Flow, Solution, load_flow, load_settings, solutions_for, write_project
 from .check import FlowCheckError, check
-from .connectors import (
-    CONNECTORS,
-    ChoiceColumn,
-    add_row,
-    choice_lookup,
-    choice_value,
-    choice_value_expr,
-    choice_value_text,
-    connector,
-    dataverse,
-    dataverse_trigger,
-    delete_row,
-    get_manager,
-    get_user,
-    list_rows,
-    outlook_trigger,
-    perform_action,
-    post_teams_message,
-    require_choice_values,
-    send_email,
-    sharepoint_items,
-    sharepoint_trigger,
-    update_row,
-)
+from .connectors import *  # noqa: F403
 from .triggers import http_request_trigger, manual_trigger, recurrence, trigger_options
 from .types import Action, Actions, Json, RunAfter
 
@@ -113,6 +90,7 @@ __all__ = [
     "condition",
     "connector",
     "contains",
+    "create_approval",
     "dataverse",
     "dataverse_trigger",
     "decrement_variable",
@@ -121,6 +99,8 @@ __all__ = [
     "delete_row",
     "do_until",
     "equals",
+    "excel_add_row",
+    "excel_rows",
     "failed",
     "foreach",
     "get_manager",
@@ -160,6 +140,7 @@ __all__ = [
     "sharepoint_items",
     "sharepoint_trigger",
     "solutions_for",
+    "start_and_wait_for_approval",
     "switch",
     "table",
     "terminate_cancelled",
@@ -169,6 +150,7 @@ __all__ = [
     "trigger_options",
     "try_catch",
     "update_row",
+    "wait_for_approval",
     "when",
     "with_options",
     "write_project",

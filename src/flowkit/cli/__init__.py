@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 
-from . import build_command, check_command, diff_command, new_command
+from . import build_command, check_command, diff_command, import_command, new_command
 from .common import Command
 
 COMMANDS: list[Command] = [
@@ -21,6 +21,12 @@ COMMANDS: list[Command] = [
         "Compare a built flow with an exported flow.json or solution zip.",
         diff_command.add_arguments,
         diff_command.run,
+    ),
+    Command(
+        "import",
+        "Turn an exported flow (flow.json or solution zip) into flows/<name>/flow.py.",
+        import_command.add_arguments,
+        import_command.run,
     ),
     Command(
         "new",

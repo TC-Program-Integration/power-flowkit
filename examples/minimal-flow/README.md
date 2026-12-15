@@ -25,3 +25,5 @@ flowkit check                  # offline checks for every flow
 flowkit build                  # flow.json files and one zip per solution in flows/out/
 flowkit diff flows/out/OverdueTasks/flow.json deployed.json   # compare with an exported flow
 ```
+
+To start from a flow built in the designer, export it and run `flowkit import export.zip` (or `flowkit import flow.json`): it writes `flows/<name>/flow.py`. Import is a best-effort starting point; read the `# unmapped:` comments, then run `flowkit check`. Use `--strict` in CI to fail when anything could not be mapped.

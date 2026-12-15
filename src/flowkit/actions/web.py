@@ -31,14 +31,16 @@ def http(
     return with_after(action, after)
 
 
-def response(status_code: int = 200, body: Json = None, headers: Mapping[str, str] | None = None) -> Action:
+def response(
+    status_code: int = 200, body: Json = None, headers: Mapping[str, str] | None = None, after: RunAfter | None = None
+) -> Action:
     """Response: the answer to a flow started by http_request_trigger() (a flow that never answers times out)."""
     inputs: dict[str, Json] = {"statusCode": status_code}
     if headers is not None:
         inputs["headers"] = headers
     if body is not None:
         inputs["body"] = body
-    return {"type": "Response", "kind": "Http", "inputs": inputs}
+    return with_after({"type": "Response", "kind": "Http", "inputs": inputs}, after)
 
 
 def respond_to_powerapp(

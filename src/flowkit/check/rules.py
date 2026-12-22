@@ -115,3 +115,30 @@ def duplicate_variables(actions: Mapping[str, Json]) -> list[str]:
                 problems.append(f"{name}: variable '{variable_name}' is initialized more than once")
             seen.add(variable_name)
     return problems
+
+
+def _object(value: Json) -> Mapping[str, Json]:
+    """`value` if it is a JSON object, else an empty one."""
+    if isinstance(value, Sequence) or not isinstance(value, Mapping):
+        return {}
+    return value
+
+
+def recurrence_problems(definition: Mapping[str, Json]) -> list[str]:
+    """A Recurrence trigger whose schedule Power Automate refuses when the flow is turned on.
+
+    hours/minutes are allowed only on Day or Week, weekDays only on Week.
+    """
+    problems: list[str] = []
+    for name, trigger in _object(definition.get("triggers")).items():
+        body = _object(trigger)
+        if body.get("type") != "Recurrence":
+            continue
+        recurrence = _object(body.get("recurrence"))
+        frequency = recurrence.get("frequency")
+        keys = set(_object(recurrence.get("schedule")))
+        if keys & {"hours", "minutes"} and frequency not in ("Day", "Week"):
+            problems.append(f"{name}: a schedule's hours/minutes need frequency Day or Week, not {frequency}")
+        if "weekDays" in keys and frequency != "Week":
+            problems.append(f"{name}: a schedule's weekDays need frequency Week, not {frequency}")
+    return problems

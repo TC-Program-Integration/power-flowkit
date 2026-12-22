@@ -18,8 +18,13 @@ def recurrence(
     """A schedule trigger that fires every `interval` units of `frequency`.
 
     frequency: Minute, Hour, Day, Week, Month. hours/minutes pin the time for Day or Week;
-    week_days (["Monday", ...]) picks the days for Week.
+    week_days (["Monday", ...]) picks the days for Week. Power Automate refuses a schedule on any other
+    frequency (InvalidWorkflowTriggerRecurrenceSchedule when the flow is turned on), so this raises ValueError.
     """
+    if (hours or minutes) and frequency not in ("Day", "Week"):
+        raise ValueError(f"recurrence: hours/minutes need frequency Day or Week, not {frequency}")
+    if week_days and frequency != "Week":
+        raise ValueError(f"recurrence: week_days need frequency Week, not {frequency}")
     rec: Action = {"frequency": frequency, "interval": interval, "timeZone": time_zone}
     schedule: Action = {}
     for key, values in (("hours", hours), ("minutes", minutes)):

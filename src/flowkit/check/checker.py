@@ -8,7 +8,14 @@ from collections.abc import Iterator, Mapping, Sequence
 
 from ..types import Json
 from .references import reference_problems
-from .rules import duplicate_variables, expression_problems, expressions, scope_rules, undeclared_parameters
+from .rules import (
+    duplicate_variables,
+    expression_problems,
+    expressions,
+    recurrence_problems,
+    scope_rules,
+    undeclared_parameters,
+)
 from .schemas import schema_problems
 from .secrets import secret_problems
 
@@ -52,6 +59,7 @@ def check(definition: Mapping[str, Json], schema: Mapping[str, Json] | None = No
     They are: runAfter naming an action outside its scope, outputs()/body()/items() naming an action
     that does not exist, variables() naming an uninitialized variable, variables() inside a
     Terminate (which cannot evaluate it), null() (write null), a scope where no action starts (a runAfter loop),
+    a Recurrence schedule on a frequency that refuses it,
     plus the rules in rules.py: unknown functions, unbalanced expressions, Initialize variable inside a scope,
     items() outside its loop, a variable initialized twice, a parameters('X') that is not declared, and an
     action that reads (outputs(), body(), actions(), result()) an action that does not run before it (references.py),
@@ -101,6 +109,7 @@ def check(definition: Mapping[str, Json], schema: Mapping[str, Json] | None = No
             problems.extend(schema_problems(path, actions, schema))
     problems.extend(duplicate_variables(top))
     problems.extend(undeclared_parameters(definition))
+    problems.extend(recurrence_problems(definition))
     problems.extend(reference_problems(definition))
     for expression in expressions(dict(definition)):
         problems.extend(expression_problems(expression))

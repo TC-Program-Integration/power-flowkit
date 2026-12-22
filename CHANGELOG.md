@@ -5,6 +5,14 @@ All notable changes to `power-flowkit` are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.8.0]
+
+### Changed
+- `recurrence()` raises `ValueError` for hours/minutes on a frequency other than Day or Week, and for week_days on a frequency other than Week. Power Automate accepted such a flow file but refused to turn it on (`InvalidWorkflowTriggerRecurrenceSchedule`).
+
+### Added
+- `check()` flags the same schedules in a definition not built with `recurrence()` (imported or edited by hand).
+
 ## [2.7.0]
 
 ### Added
